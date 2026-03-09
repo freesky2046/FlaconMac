@@ -60,17 +60,17 @@ class ListingDetailViewController: NSViewController {
         }
         
         // 返回按钮
-        let backButton = NSButton(title: "返回", target: self, action: #selector(backAction))
-        backButton.bezelStyle = .texturedRounded
-        backButton.image = NSImage(systemSymbolName: "chevron.left", accessibilityDescription: "Back")
-        backButton.font = .systemFont(ofSize: 13, weight: .medium)
-        headerView.addSubview(backButton)
-        
-        backButton.snp.makeConstraints { make in
-            make.leading.equalToSuperview().offset(16)
-            make.centerY.equalToSuperview()
-            make.width.equalTo(50)
-        }
+//        let backButton = NSButton(title: "返回", target: self, action: #selector(backAction))
+//        backButton.bezelStyle = .texturedRounded
+//        backButton.image = NSImage(systemSymbolName: "chevron.left", accessibilityDescription: "Back")
+//        backButton.font = .systemFont(ofSize: 13, weight: .medium)
+//        headerView.addSubview(backButton)
+//        
+//        backButton.snp.makeConstraints { make in
+//            make.leading.equalToSuperview().offset(16)
+//            make.centerY.equalToSuperview()
+//            make.width.equalTo(50)
+//        }
         
         // 小图标
         let iconView = NSImageView()
@@ -80,7 +80,7 @@ class ListingDetailViewController: NSViewController {
         headerView.addSubview(iconView)
         
         iconView.snp.makeConstraints { make in
-            make.leading.equalTo(backButton.snp.trailing).offset(12)
+            make.leading.equalToSuperview().offset(12)
             make.centerY.equalToSuperview()
             make.width.height.equalTo(24)
         }
@@ -191,7 +191,8 @@ class ListingDetailViewController: NSViewController {
         }
         
         // --- 学习路线入口 ---
-        let learningButton = NSButton(title: "查看亚马逊标题优化学习路线", target: self, action: #selector(openLearningPath))
+        let buttonTitle = item.title.contains("标题优化") ? "查看亚马逊标题优化学习路线" : "查看\(item.title)学习路线"
+        let learningButton = NSButton(title: buttonTitle, target: self, action: #selector(openLearningPath))
         learningButton.bezelStyle = .rounded
         learningButton.font = .systemFont(ofSize: 14, weight: .medium)
         contentView.addSubview(learningButton)
@@ -213,8 +214,7 @@ class ListingDetailViewController: NSViewController {
     }
     
     @objc private func openLearningPath() {
-        let learningVC = TitleLearningViewController()
-        self.navigationController?.pushViewController(learningVC, animated: true)
+   
     }
     
     // 辅助方法：创建卡片背景
@@ -266,7 +266,4 @@ class ListingDetailViewController: NSViewController {
         return container
     }
     
-    @objc private func backAction() {
-        self.navigationController?.popViewController()
-    }
 }

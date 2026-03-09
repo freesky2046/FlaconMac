@@ -20,7 +20,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         
         // 可选：设置窗口大小和标题
         window.title = "FlaconMac"
-        window.setContentSize(NSSize(width: 800, height: 600))
+        window.setContentSize(NSSize(width: 1190, height: 920))
         window.center()
     }
 

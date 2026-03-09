@@ -1,6 +1,13 @@
 import Cocoa
 import SnapKit
 
+// 自定义 View，重写 isFlipped 以确保内容从顶部开始排列
+private class FlippedView: NSView {
+    override var isFlipped: Bool {
+        return true
+    }
+}
+
 class ProductResearchLearningViewController: NSViewController {
     
     private let steps: [LearningStep] = [
@@ -54,12 +61,12 @@ class ProductResearchLearningViewController: NSViewController {
         }
         
         // 内容容器
-        let contentView = NSView()
+        let contentView = FlippedView()
         scrollView.documentView = contentView
         
         contentView.snp.makeConstraints { make in
             make.top.leading.trailing.equalToSuperview()
-            make.width.equalTo(scrollView.contentView)
+//            make.width.equalTo(scrollView.contentView)
         }
         
         // 构建时间轴/步骤列表
@@ -106,7 +113,14 @@ class ProductResearchLearningViewController: NSViewController {
     }
     
     @objc private func backAction() {
-        self.navigationController?.popViewController()
+        // 如果是被 present (Sheet) 出来的，则 dismiss
+        if let presenting = presentingViewController {
+            presenting.dismiss(self)
+        } else {
+            // 否则尝试 pop (兼容旧逻辑)
+            // self.navigationController?.popViewController()
+            self.view.window?.close()
+        }
     }
     
     private func createStepView(step: LearningStep) -> NSView {

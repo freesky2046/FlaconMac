@@ -8,9 +8,16 @@ struct AmazonSkill {
     let color: NSColor
 }
 
+// 自定义 View，重写 isFlipped 以确保内容从顶部开始排列
+private class FlippedView: NSTableView {
+    override var isFlipped: Bool {
+        return true
+    }
+}
+
 class OtherViewController: NSViewController {
     
-    private var tableView: NSTableView!
+    private var tableView: FlippedView!
     private var scrollView: NSScrollView!
     
     private let skills: [AmazonSkill] = [
@@ -41,7 +48,7 @@ class OtherViewController: NSViewController {
         scrollView.borderType = .noBorder
         self.view.addSubview(scrollView)
         
-        tableView = NSTableView()
+        tableView = FlippedView()
         tableView.headerView = nil
         tableView.backgroundColor = .clear
         tableView.selectionHighlightStyle = .regular

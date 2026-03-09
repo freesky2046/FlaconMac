@@ -11,8 +11,9 @@ class MainViewController: NSTabViewController {
         
         // 创建四个 Tab 页面
         let homeVC = HomeViewController()
-        let listingVC = ListingViewController()
-        let listingNav = NavigationController(rootViewController: listingVC) // 使用导航控制器包装 ListingViewController
+        let listingSplitVC = ListingSplitViewController() // 使用新的 SplitViewController
+        // let listingVC = ListingViewController() // 旧的
+        // let listingNav = NavigationController(rootViewController: listingVC) // 旧的
         let designVC = DesignViewController()
         let otherVC = OtherViewController()
         let otherNav = NavigationController(rootViewController: otherVC) // 使用导航控制器包装 OtherViewController
@@ -22,7 +23,7 @@ class MainViewController: NSTabViewController {
         homeItem.label = "看板"
         homeItem.image = NSImage(systemSymbolName: "house", accessibilityDescription: "看板")
         
-        let listingItem = NSTabViewItem(viewController: listingNav)
+        let listingItem = NSTabViewItem(viewController: listingSplitVC)
         listingItem.label = "Listing"
         listingItem.image = NSImage(systemSymbolName: "list.bullet", accessibilityDescription: "Listing")
         

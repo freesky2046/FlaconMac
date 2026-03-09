@@ -115,7 +115,14 @@ class TitleLearningViewController: NSViewController {
     }
     
     @objc private func backAction() {
-        self.navigationController?.popViewController()
+        // 如果是被 present (Sheet) 出来的，则 dismiss
+        if let presenting = presentingViewController {
+            presenting.dismiss(self)
+        } else {
+            // 否则尝试 pop (兼容旧逻辑)
+            // self.navigationController?.popViewController()
+            self.view.window?.close()
+        }
     }
     
     private func createStepView(step: LearningStep) -> NSView {
