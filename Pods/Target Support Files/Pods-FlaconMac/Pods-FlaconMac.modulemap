@@ -1,0 +1,6 @@
+framework module Pods_FlaconMac {
+  umbrella header "Pods-FlaconMac-umbrella.h"
+
+  export *
+  module * { export * }
+}

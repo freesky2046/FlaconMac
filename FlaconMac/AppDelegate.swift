@@ -14,7 +14,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
 
     func applicationDidFinishLaunching(_ aNotification: Notification) {
-        // Insert code here to initialize your application
+        // 设置主窗口的内容视图控制器
+        let mainVC = MainViewController()
+        window.contentViewController = mainVC
+        
+        // 可选：设置窗口大小和标题
+        window.title = "FlaconMac"
+        window.setContentSize(NSSize(width: 800, height: 600))
+        window.center()
     }
 
     func applicationWillTerminate(_ aNotification: Notification) {
