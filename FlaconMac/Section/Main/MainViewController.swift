@@ -16,7 +16,6 @@ class MainViewController: NSTabViewController {
         // let listingNav = NavigationController(rootViewController: listingVC) // 旧的
         let designVC = DesignViewController()
         let otherVC = OtherViewController()
-        let otherNav = NavigationController(rootViewController: otherVC) // 使用导航控制器包装 OtherViewController
         
         // 创建 Tab 按钮项
         let homeItem = NSTabViewItem(viewController: homeVC)
@@ -31,7 +30,7 @@ class MainViewController: NSTabViewController {
         designItem.label = "设计"
         designItem.image = NSImage(systemSymbolName: "paintbrush", accessibilityDescription: "设计")
         
-        let otherItem = NSTabViewItem(viewController: otherNav)
+        let otherItem = NSTabViewItem(viewController: otherVC)
         otherItem.label = "其他"
         otherItem.image = NSImage(systemSymbolName: "ellipsis.circle", accessibilityDescription: "其他")
         

@@ -1,7 +1,9 @@
 import Cocoa
 import SnapKit
 
-class ListingDetailViewController: NSViewController {
+
+
+class TitleDetailViewController: NSViewController {
     
     private let item: ListingItem
     
@@ -39,7 +41,6 @@ class ListingDetailViewController: NSViewController {
         // 创建内容容器 View (使用 FlippedView 确保内容从顶部开始)
         let contentView = FlippedView()
         contentView.wantsLayer = true
-//        contentView.layer?.backgroundColor = NSColor.red.cgColor
         scrollView.documentView = contentView
         
         contentView.snp.makeConstraints { make in
@@ -59,19 +60,7 @@ class ListingDetailViewController: NSViewController {
             make.height.equalTo(60) // 进一步缩小高度
         }
         
-        // 返回按钮
-//        let backButton = NSButton(title: "返回", target: self, action: #selector(backAction))
-//        backButton.bezelStyle = .texturedRounded
-//        backButton.image = NSImage(systemSymbolName: "chevron.left", accessibilityDescription: "Back")
-//        backButton.font = .systemFont(ofSize: 13, weight: .medium)
-//        headerView.addSubview(backButton)
-//        
-//        backButton.snp.makeConstraints { make in
-//            make.leading.equalToSuperview().offset(16)
-//            make.centerY.equalToSuperview()
-//            make.width.equalTo(50)
-//        }
-        
+
         // 小图标
         let iconView = NSImageView()
         iconView.image = NSImage(systemSymbolName: item.iconName, accessibilityDescription: item.title)

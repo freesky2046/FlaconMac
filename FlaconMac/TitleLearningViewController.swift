@@ -8,6 +8,150 @@ struct LearningStep {
     let color: NSColor
 }
 
+// 自定义 View，重写 isFlipped 以确保内容从顶部开始排列
+private class FlippedView: NSView {
+    override var isFlipped: Bool {
+        return true
+    }
+}
+
+class StepChecklistView: NSView {
+    var onToggle: ((Bool) -> Void)?
+    private let step: LearningStep
+    private var isCompleted: Bool
+    
+    // UI Elements
+    private let containerView = NSView()
+    private let iconBg = NSView()
+    private let iconView = NSImageView()
+    private let titleLabel = NSTextField(labelWithString: "")
+    private let descLabel = NSTextField(wrappingLabelWithString: "")
+    private let checkbox = NSImageView()
+    
+    init(step: LearningStep, isCompleted: Bool) {
+        self.step = step
+        self.isCompleted = isCompleted
+        super.init(frame: .zero)
+        setupUI()
+        updateState(animated: false)
+    }
+    
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+    
+    private func setupUI() {
+        // 容器样式
+        addSubview(containerView)
+        containerView.wantsLayer = true
+        containerView.layer?.cornerRadius = 12
+        containerView.layer?.borderWidth = 1
+        
+        containerView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
+        
+        // 左侧图标区域
+        iconBg.wantsLayer = true
+        iconBg.layer?.cornerRadius = 24
+        containerView.addSubview(iconBg)
+        
+        iconView.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 24, weight: .semibold)
+        iconBg.addSubview(iconView)
+        
+        // 文本内容
+        titleLabel.font = .systemFont(ofSize: 16, weight: .bold)
+        titleLabel.textColor = .labelColor
+        containerView.addSubview(titleLabel)
+        
+        descLabel.font = .systemFont(ofSize: 14)
+        descLabel.textColor = .secondaryLabelColor
+        containerView.addSubview(descLabel)
+        
+        // 右侧复选框
+        checkbox.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 24, weight: .regular)
+        containerView.addSubview(checkbox)
+        
+        // 布局
+        iconBg.snp.makeConstraints { make in
+            make.leading.equalToSuperview().offset(16)
+            make.centerY.equalToSuperview()
+            make.width.height.equalTo(48)
+        }
+        
+        iconView.snp.makeConstraints { make in
+            make.center.equalToSuperview()
+        }
+        
+        checkbox.snp.makeConstraints { make in
+            make.trailing.equalToSuperview().offset(-16)
+            make.centerY.equalToSuperview()
+            make.width.height.equalTo(24)
+        }
+        
+        titleLabel.snp.makeConstraints { make in
+            make.top.equalToSuperview().offset(16)
+            make.leading.equalTo(iconBg.snp.trailing).offset(16)
+            make.trailing.equalTo(checkbox.snp.leading).offset(-16)
+        }
+        
+        descLabel.snp.makeConstraints { make in
+            make.top.equalTo(titleLabel.snp.bottom).offset(8)
+            make.leading.equalTo(titleLabel)
+            make.trailing.equalTo(checkbox.snp.leading).offset(-16)
+            make.bottom.equalToSuperview().offset(-16)
+        }
+        
+        // 点击手势
+        let clickGesture = NSClickGestureRecognizer(target: self, action: #selector(handleClick))
+        self.addGestureRecognizer(clickGesture)
+        
+        // 填充数据
+        titleLabel.stringValue = step.title
+        descLabel.stringValue = step.description
+    }
+    
+    @objc private func handleClick() {
+        isCompleted.toggle()
+        updateState(animated: true)
+        onToggle?(isCompleted)
+    }
+    
+    private func updateState(animated: Bool) {
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = animated ? 0.2 : 0
+            
+            if isCompleted {
+                // 完成状态
+                containerView.layer?.backgroundColor = NSColor.controlAccentColor.withAlphaComponent(0.1).cgColor
+                containerView.layer?.borderColor = NSColor.controlAccentColor.cgColor
+                
+                iconBg.layer?.backgroundColor = NSColor.controlAccentColor.withAlphaComponent(0.2).cgColor
+                iconView.image = NSImage(systemSymbolName: "checkmark", accessibilityDescription: nil)
+                iconView.contentTintColor = NSColor.controlAccentColor
+                
+                checkbox.image = NSImage(systemSymbolName: "checkmark.circle.fill", accessibilityDescription: nil)
+                checkbox.contentTintColor = NSColor.controlAccentColor
+                
+                titleLabel.textColor = NSColor.controlAccentColor
+            } else {
+                // 未完成状态
+                containerView.layer?.backgroundColor = NSColor.controlBackgroundColor.cgColor
+                containerView.layer?.borderColor = NSColor.separatorColor.cgColor
+                
+                iconBg.layer?.backgroundColor = step.color.withAlphaComponent(0.1).cgColor
+                iconView.image = NSImage(systemSymbolName: step.iconName, accessibilityDescription: nil)
+                iconView.contentTintColor = step.color
+                
+                checkbox.image = NSImage(systemSymbolName: "circle", accessibilityDescription: nil)
+                checkbox.contentTintColor = .tertiaryLabelColor
+                
+                titleLabel.textColor = .labelColor
+            }
+        }
+    }
+}
+
+
+
 class TitleLearningViewController: NSViewController {
     
     private let steps: [LearningStep] = [
@@ -19,6 +163,16 @@ class TitleLearningViewController: NSViewController {
         LearningStep(title: "6. 字符数控制", description: "通常建议控制在 200 字符以内（移动端显示约 80 字符，核心信息前置）。", iconName: "character.cursor.ibeam", color: .systemGray)
     ]
     
+    private var completedSteps: Set<Int> {
+        get {
+            let array = UserDefaults.standard.array(forKey: "TitleLearning_CompletedSteps") as? [Int] ?? []
+            return Set(array)
+        }
+        set {
+            UserDefaults.standard.set(Array(newValue), forKey: "TitleLearning_CompletedSteps")
+        }
+    }
+    
     override func loadView() {
         self.view = NSView()
         self.view.wantsLayer = true
@@ -28,15 +182,6 @@ class TitleLearningViewController: NSViewController {
     }
     
     private func setupUI() {
-        // 返回按钮
-        let backButton = NSButton(title: "返回", target: self, action: #selector(backAction))
-        backButton.bezelStyle = .texturedRounded
-        backButton.image = NSImage(systemSymbolName: "chevron.left", accessibilityDescription: "Back")
-        self.view.addSubview(backButton)
-        
-        backButton.snp.makeConstraints { make in
-            make.top.leading.equalToSuperview().offset(20)
-        }
 
         // 顶部标题
         let headerLabel = NSTextField(labelWithString: "亚马逊标题优化学习路线")
@@ -62,7 +207,7 @@ class TitleLearningViewController: NSViewController {
         }
         
         // 内容容器
-        let contentView = NSView()
+        let contentView = FlippedView()
         scrollView.documentView = contentView
         
         // 关键修复：确保 contentView 的宽度等于 scrollView 的可见宽度
@@ -75,7 +220,15 @@ class TitleLearningViewController: NSViewController {
         var lastView: NSView?
         
         for (index, step) in steps.enumerated() {
-            let stepView = createStepView(step: step)
+            let isCompleted = completedSteps.contains(index)
+            let stepView = StepChecklistView(step: step, isCompleted: isCompleted)
+            stepView.onToggle = { [weak self] completed in
+                if completed {
+                    self?.completedSteps.insert(index)
+                } else {
+                    self?.completedSteps.remove(index)
+                }
+            }
             contentView.addSubview(stepView)
             
             stepView.snp.makeConstraints { make in
@@ -114,6 +267,7 @@ class TitleLearningViewController: NSViewController {
         }
     }
     
+
     @objc private func backAction() {
         // 如果是被 present (Sheet) 出来的，则 dismiss
         if let presenting = presentingViewController {
@@ -123,64 +277,5 @@ class TitleLearningViewController: NSViewController {
             // self.navigationController?.popViewController()
             self.view.window?.close()
         }
-    }
-    
-    private func createStepView(step: LearningStep) -> NSView {
-        let container = NSView()
-        container.wantsLayer = true
-        container.layer?.backgroundColor = NSColor.controlBackgroundColor.cgColor
-        container.layer?.cornerRadius = 12
-        container.layer?.borderWidth = 1
-        container.layer?.borderColor = NSColor.separatorColor.cgColor
-        
-        // 左侧图标区域
-        let iconBg = NSView()
-        iconBg.wantsLayer = true
-        iconBg.layer?.backgroundColor = step.color.withAlphaComponent(0.1).cgColor
-        iconBg.layer?.cornerRadius = 24
-        container.addSubview(iconBg)
-        
-        let iconView = NSImageView()
-        iconView.image = NSImage(systemSymbolName: step.iconName, accessibilityDescription: nil)
-        iconView.contentTintColor = step.color
-        iconView.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 24, weight: .semibold)
-        iconBg.addSubview(iconView)
-        
-        // 文本内容
-        let titleLabel = NSTextField(labelWithString: step.title)
-        titleLabel.font = .systemFont(ofSize: 16, weight: .bold)
-        titleLabel.textColor = .labelColor
-        container.addSubview(titleLabel)
-        
-        let descLabel = NSTextField(wrappingLabelWithString: step.description)
-        descLabel.font = .systemFont(ofSize: 14)
-        descLabel.textColor = .secondaryLabelColor
-        container.addSubview(descLabel)
-        
-        // 约束布局
-        iconBg.snp.makeConstraints { make in
-            make.leading.equalToSuperview().offset(16)
-            make.centerY.equalToSuperview()
-            make.width.height.equalTo(48)
-        }
-        
-        iconView.snp.makeConstraints { make in
-            make.center.equalToSuperview()
-        }
-        
-        titleLabel.snp.makeConstraints { make in
-            make.top.equalToSuperview().offset(16)
-            make.leading.equalTo(iconBg.snp.trailing).offset(16)
-            make.trailing.equalToSuperview().offset(-16)
-        }
-        
-        descLabel.snp.makeConstraints { make in
-            make.top.equalTo(titleLabel.snp.bottom).offset(8)
-            make.leading.equalTo(titleLabel)
-            make.trailing.equalToSuperview().offset(-16)
-            make.bottom.equalToSuperview().offset(-16)
-        }
-        
-        return container
     }
 }

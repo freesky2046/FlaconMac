@@ -336,6 +336,11 @@ class ListingViewController: NSViewController {
         collectionView.dataSource = self
         collectionView.delegate = self
         
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.02) {
+            let firstIndexPath = IndexPath(item: 0, section: 0)
+            self.collectionView(self.collectionView, didDeselectItemsAt: [firstIndexPath])
+        }
+        
     }
 
     override func viewDidAppear() {
@@ -348,17 +353,21 @@ class ListingViewController: NSViewController {
             print("Initial Window Size: \(window.frame.size)")
         }
         
+        
+        
         // 默认选中第一项
-        if !items.isEmpty && collectionView.selectionIndexPaths.isEmpty {
-            let firstIndexPath = IndexPath(item: 0, section: 0)
-            
-            // 确保数据已加载
-            DispatchQueue.main.async {
-                self.collectionView.selectItems(at: [firstIndexPath], scrollPosition: .top)
-                self.collectionView.reloadItems(at: [firstIndexPath]) // 强制刷新 Cell UI
-                self.onItemSelected?(self.items[0])
-            }
-        }
+//        if !items.isEmpty && collectionView.selectionIndexPaths.isEmpty {
+//            let firstIndexPath = IndexPath(item: 0, section: 0)
+//            
+//            // 确保数据已加载
+//            DispatchQueue.main.async {
+//                self.collectionView(self.collectionView, didDeselectItemsAt: [firstIndexPath])
+////                self.collectionView(self.collectionView, didDeselectItemsAt: [firstIndexPath])
+////                self.collectionView.selectItems(at: [firstIndexPath], scrollPosition: .top)
+////                self.collectionView.reloadItems(at: [firstIndexPath]) // 强制刷新 Cell UI
+////                self.onItemSelected?(self.items[0])
+//            }
+//        }
     }
     
     @objc private func windowDidResize(_ notification: Notification) {
@@ -368,6 +377,16 @@ class ListingViewController: NSViewController {
             print("Current Window Size: \(window.frame.size)")
         }
         collectionView.collectionViewLayout?.invalidateLayout()
+    }
+    
+    func deselectAll() {
+        collectionView.deselectAll(nil)
+        // 手动清除所有可见项的选中状态
+        for visibleItem in collectionView.visibleItems() {
+            if let item = visibleItem as? ListingCollectionViewItem {
+                item.isSelected = false
+            }
+        }
     }
 }
 

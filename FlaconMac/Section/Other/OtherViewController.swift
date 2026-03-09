@@ -168,7 +168,7 @@ extension OtherViewController: NSTableViewDataSource, NSTableViewDelegate {
         let skill = skills[row]
         if skill.name == "选品调研" {
             let detailVC = ProductResearchLearningViewController()
-            self.navigationController?.pushViewController(detailVC, animated: true)
+            // 增加逻辑, 要是一个完整页面
         }
         
         // 取消选中状态，以便下次还能触发点击

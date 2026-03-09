@@ -6,8 +6,13 @@ import SnapKit
 /// 右侧：DetailViewController (内容详情)
 class ListingSplitViewController: NSSplitViewController {
     
+
+    
     private let listVC = ListingViewController()
     private let detailContainerVC = NSViewController() // 右侧详情的容器
+    private var stackVC: SimpleStackViewController?
+    
+    
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -53,15 +58,46 @@ class ListingSplitViewController: NSSplitViewController {
         detailContainerVC.view.subviews.forEach { $0.removeFromSuperview() }
         
         // 创建新的详情控制器
-        // 注意：这里需要根据 item 类型决定跳转到普通详情还是特殊页面
-        // 暂时统一跳转到 ListingDetailViewController，内部包含跳转逻辑
-        let detailVC = ListingDetailViewController(item: item)
+        // 根据 item 类型决定跳转到不同控制器
+        let detailVC: NSViewController
+        
+        if item.title.contains("标题优化") {
+            // 标题优化 -> 专门的学习路线页面
+            detailVC = TitleLearningViewController()
+        } else if item.title.contains("主图要求") {
+            if self.stackVC == nil {
+                // 主图要求 -> 专门的学习路线页面
+                // 采用自包含导航的列表页
+                let listVC = MainImageListViewController()
+                // 使用 SimpleStackViewController 包装，提供无限层级导航能力
+                let stackVC = SimpleStackViewController(rootViewController: listVC)
+                self.stackVC = stackVC
+            }
+         
+            detailVC = stackVC!
+        } else {
+            // 其他 -> 通用详情页
+            detailVC = TitleDetailViewController(item: item)
+        }
         
         // 添加到容器
         detailContainerVC.addChild(detailVC)
         detailContainerVC.view.addSubview(detailVC.view)
         
         detailVC.view.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
+    }
+    
+    private func showEmptyState() {
+        detailContainerVC.children.forEach { $0.removeFromParent() }
+        detailContainerVC.view.subviews.forEach { $0.removeFromSuperview() }
+        
+        let emptyVC = createEmptyStateViewController()
+        detailContainerVC.addChild(emptyVC)
+        detailContainerVC.view.addSubview(emptyVC.view)
+        
+        emptyVC.view.snp.makeConstraints { make in
             make.edges.equalToSuperview()
         }
     }
