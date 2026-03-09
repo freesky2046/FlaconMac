@@ -17,7 +17,7 @@ class ListingDetailViewController: NSViewController {
     override func loadView() {
         self.view = NSView()
         self.view.wantsLayer = true
-        self.view.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
+        self.view.layer?.backgroundColor =   NSColor.windowBackgroundColor.cgColor
         
         setupUI()
     }
@@ -26,8 +26,9 @@ class ListingDetailViewController: NSViewController {
         // 创建 ScrollView
         let scrollView = NSScrollView()
         scrollView.hasVerticalScroller = true
-        scrollView.drawsBackground = false
+//        scrollView.drawsBackground = false
         scrollView.borderType = .noBorder
+        scrollView.wantsLayer = true
         scrollView.automaticallyAdjustsContentInsets = false // 禁止自动调整内边距，防止顶部留白
         self.view.addSubview(scrollView)
         
@@ -35,9 +36,10 @@ class ListingDetailViewController: NSViewController {
             make.edges.equalToSuperview()
         }
         
-        // 创建内容容器 View
-        let contentView = NSView()
-        contentView.layer?.backgroundColor = NSColor.red.cgColor
+        // 创建内容容器 View (使用 FlippedView 确保内容从顶部开始)
+        let contentView = FlippedView()
+        contentView.wantsLayer = true
+//        contentView.layer?.backgroundColor = NSColor.red.cgColor
         scrollView.documentView = contentView
         
         contentView.snp.makeConstraints { make in
@@ -199,7 +201,14 @@ class ListingDetailViewController: NSViewController {
             make.centerX.equalToSuperview()
             make.height.equalTo(32)
             make.width.equalTo(240)
-            make.bottom.equalToSuperview().offset(-40)
+            make.bottom.equalToSuperview().offset(-40) // 恢复正常底部间距
+        }
+    }
+    
+    // 自定义 View，重写 isFlipped 以确保内容从顶部开始排列
+    private class FlippedView: NSView {
+        override var isFlipped: Bool {
+            return true
         }
     }
     
